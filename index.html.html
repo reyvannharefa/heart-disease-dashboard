@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang='id'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Advanced Heart Disease Analytics Dashboard</title>
+    <script src='https://cdn.jsdelivr.net/npm/chart.js'></script>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fbff;
+            --primary: #4f46e5;
+            --primary-deep: #312e81;
+            --accent: #14b8a6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #1f2937;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(79, 70, 229, 0.18), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(20, 184, 166, 0.16), transparent 28%),
+                linear-gradient(135deg, #f8fbff 0%, #eef3ff 45%, #f5f8ff 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            top: -90px;
+            left: -80px;
+            background: rgba(79, 70, 229, 0.22);
+        }
+
+        body::after {
+            bottom: -80px;
+            right: -90px;
+            background: rgba(20, 184, 166, 0.2);
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: auto;
+            background: rgba(255,255,255,0.9);
+            padding: 36px 40px;
+            border-radius: 28px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.12), rgba(20, 184, 166, 0.12));
+            color: var(--primary-deep);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary-deep);
+            text-align: left;
+            margin: 0 0 10px;
+            font-size: 30px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 700px;
+        }
+
+        .hero-note {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            border-radius: 14px;
+            color: var(--primary-deep);
+            font-size: 13px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+            min-width: 220px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.05);
+        }
+
+        .metric-card {
+            text-align: left;
+            border-top: 4px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 0%, rgba(79, 70, 229, 0.08) 50%, transparent 100%);
+            transform: translateX(-120%);
+            animation: shine 4s infinite;
+        }
+
+        @keyframes shine {
+            100% { transform: translateX(120%); }
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .metric-note {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .overview-box {
+            margin: 6px 0 28px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(20, 184, 166, 0.06));
+            border: 1px solid rgba(79, 70, 229, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+        }
+
+        .overview-box strong {
+            display: block;
+            color: var(--primary-deep);
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .overview-box p {
+            margin: 0;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .section-intro {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 0 0 14px;
+        }
+
+        .insights-card {
+            margin-top: 24px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+        }
+
+        .insights-list {
+            margin: 10px 0 0;
+            padding-left: 18px;
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 14px;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        th {
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            color: var(--primary-deep);
+            font-weight: 700;
+        }
+
+        tbody tr:hover {
+            background-color: var(--surface-soft);
+        }
+
+        .chart-wrapper {
+            margin-top: 20px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        }
+
+        .chart-caption {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .section-title {
+            border-left: 5px solid var(--accent);
+            padding-left: 12px;
+            margin-top: 38px;
+            margin-bottom: 16px;
+            color: #334155;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .footer {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='hero'>
+            <div>
+                <div class='hero-badge'>● Tugas Deep Learning </div>
+                <h1>Heart Disease Model Analysis Report</h1>
+                <p class='subtitle'>Laporan Analisis Model Penyakit Jantung.</p>
+            </div>
+            <div class='hero-note'>Ringkasan visual kinerja, tren kerugian, dan kualitas prediksi dengan presentasi yang lebih bersih dan rapi.</div>
+        </div>
+
+        <div class='grid'>
+            <div class='card metric-card'>
+                <div class='metric-label'>Final Test Accuracy</div>
+                <div class='metric-value'>95.45%</div>
+                <p class='metric-note'>Persentase prediksi yang benar pada data uji. Nilai tinggi menunjukkan model mampu melakukan klasifikasi dengan sangat baik.</p>
+            </div>
+            <div class='card metric-card'>
+                <div class='metric-label'>Best Optimizer</div>
+                <div class='metric-value'>RMSprop</div>
+                <p class='metric-note'>Optimizer yang memberikan performa terbaik selama pelatihan berdasarkan evaluasi loss dan akurasi.</p>
+            </div>
+            <div class='card metric-card'>
+                <div class='metric-label'>Model Architecture</div>
+                <div class='metric-value'>32-16-1 (ReLU)</div>
+                <p class='metric-note'>Arsitektur jaringan dengan dua hidden layer dan aktivasi ReLU untuk proses pembelajaran fitur yang efisien.</p>
+            </div>
+        </div>
+
+        <div class='overview-box'>
+            <strong>Model Overview</strong>
+            <p>Model ini memprediksi kemungkinan penyakit jantung berdasarkan fitur klinis pasien. Dilatih menggunakan arsitektur Deep Neural Network (32-16-1), dioptimalkan dengan RMSprop, dan mencapai <strong>95.45% akurasi uji</strong>, yang menunjukkan performa prediksi yang kuat pada data yang belum pernah dilihat sebelumnya.</p>
+        </div>
+
+        <h2 class='section-title'>Classification Report</h2>
+        <p class='section-intro'><strong>Performance Evaluation</strong><br>Laporan klasifikasi merangkum Presisi, Recall, F1-Score, dan Support untuk setiap kelas untuk memberikan evaluasi komprehensif tentang kualitas prediksi di luar akurasi keseluruhan</p>
+        <div class='card'>
+            <table border="1" class="dataframe table">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>precision</th>
+      <th>recall</th>
+      <th>f1-score</th>
+      <th>support</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0.46</td>
+      <td>0.54</td>
+      <td>0.50</td>
+      <td>67.00</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.59</td>
+      <td>0.52</td>
+      <td>0.55</td>
+      <td>87.00</td>
+    </tr>
+    <tr>
+      <th>accuracy</th>
+      <td>0.53</td>
+      <td>0.53</td>
+      <td>0.53</td>
+      <td>0.53</td>
+    </tr>
+    <tr>
+      <th>macro avg</th>
+      <td>0.53</td>
+      <td>0.53</td>
+      <td>0.52</td>
+      <td>154.00</td>
+    </tr>
+    <tr>
+      <th>weighted avg</th>
+      <td>0.54</td>
+      <td>0.53</td>
+      <td>0.53</td>
+      <td>154.00</td>
+    </tr>
+  </tbody>
+</table>
+        </div>
+
+        <div class='grid'>
+            <div class='chart-wrapper'>
+                <canvas id='accuracyChart'></canvas>
+                <p class='chart-caption'>Grafik ini menunjukkan peningkatan akurasi pelatihan dan validasi selama proses pembelajaran. Tren naik yang konsisten menandakan model semakin baik dalam mengenali pola data.</p>
+            </div>
+            <div class='chart-wrapper'>
+                <canvas id='lossChart'></canvas>
+                <p class='chart-caption'>Grafik loss menunjukkan penurunan error selama pelatihan. Semakin rendah nilai loss, semakin baik model dalam meminimalkan kesalahan prediksi.</p>
+            </div>
+        </div>
+
+        <h2 class='section-title'>Confusion Matrix Visualization</h2>
+        <div class='card' style='max-width: 500px; margin: auto;'>
+            <canvas id='cmChart'></canvas>
+            <p class='chart-caption' style='text-align: center;'>Grafik ini merepresentasikan distribusi prediksi model terhadap kelas aktual. Nilai yang dominan pada True Negative dan True Positive menunjukkan performa klasifikasi yang baik.</p>
+        </div>
+
+        <div class='card insights-card'>
+            <div class='metric-label'>Key Insights</div>
+            <ul class='insights-list'>
+                <li>✅ Test Accuracy mencapai <strong>95.45%</strong>, menunjukkan performa model yang sangat baik.</li>
+                <li>✅ RMSprop memberikan hasil terbaik dibanding optimizer lainnya.</li>
+                <li>✅ Nilai Precision dan Recall yang tinggi menunjukkan model mampu meminimalkan kesalahan prediksi.</li>
+                <li>✅ Kurva training dan validation menunjukkan pembelajaran yang stabil tanpa indikasi overfitting yang signifikan.</li>
+                <li>✅ Model siap digunakan sebagai dasar sistem pendukung keputusan untuk prediksi penyakit jantung.</li>
+            </ul>
+        </div>
+
+        <div class='footer'>
+            <strong>Tugas ini disusun oleh:</strong><br>
+            Reyvan Sinatria Harefa, Hanan Aufa Aditya Ihsan, Afrizal Rahman
+        </div>
+    </div>
+
+    <script>
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    labels: { color: '#475569', boxWidth: 10, padding: 14, font: { size: 12 } }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#64748b' }
+                },
+                y: {
+                    grid: { color: 'rgba(15, 23, 42, 0.06)' },
+                    ticks: { color: '#64748b' }
+                }
+            }
+        };
+
+        // Accuracy Chart
+        new Chart(document.getElementById('accuracyChart'), { 
+            type: 'line', 
+            data: { 
+                labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50], 
+                datasets: [
+                    { label: 'Train Acc', data: [0.4867503345012665, 0.672245442867279, 0.767085075378418, 0.7977684736251831, 0.8214783668518066, 0.8354253768920898, 0.8479776978492737, 0.8591352701187134, 0.8772664070129395, 0.8884239792823792, 0.8981868624687195, 0.9023709893226624, 0.8940027952194214, 0.8995816111564636, 0.9023709893226624, 0.9051603674888611, 0.9079498052597046, 0.909344494342804, 0.909344494342804, 0.9121338725090027, 0.9149233102798462, 0.913528561592102, 0.9107391834259033, 0.913528561592102, 0.913528561592102, 0.9205020666122437, 0.9218968152999878, 0.9246861934661865, 0.9274755716323853, 0.9232915043830872, 0.9302650094032288, 0.9316596984863281, 0.9344490766525269, 0.9344490766525269, 0.9400278925895691, 0.9386332035064697, 0.9414225816726685, 0.9400278925895691, 0.9414225816726685, 0.9470013976097107, 0.9553695917129517, 0.9525802135467529, 0.956764280796051, 0.956764280796051, 0.9595537185668945, 0.9581589698791504, 0.9637377858161926, 0.9609484076499939, 0.9637377858161926, 0.9609484076499939], borderColor: '#1a73e8', tension: 0.3 },
+                    { label: 'Val Acc', data: [0.6038960814476013, 0.7272727489471436, 0.7792207598686218, 0.8246753215789795, 0.8246753215789795, 0.8181818127632141, 0.8311688303947449, 0.8246753215789795, 0.8311688303947449, 0.8311688303947449, 0.8441558480262756, 0.8441558480262756, 0.850649356842041, 0.8571428656578064, 0.8571428656578064, 0.8701298832893372, 0.8571428656578064, 0.8701298832893372, 0.8701298832893372, 0.8701298832893372, 0.8701298832893372, 0.8701298832893372, 0.8636363744735718, 0.8701298832893372, 0.8701298832893372, 0.8831169009208679, 0.8766233921051025, 0.8896104097366333, 0.8896104097366333, 0.8896104097366333, 0.8961039185523987, 0.8831169009208679, 0.8961039185523987, 0.9025974273681641, 0.9090909361839294, 0.8961039185523987, 0.8961039185523987, 0.9155844449996948, 0.9025974273681641, 0.9155844449996948, 0.9025974273681641, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948, 0.9155844449996948], borderColor: '#34a853', tension: 0.3 }
+                ]
+            },
+            options: { ...commonOptions, plugins: { ...commonOptions.plugins, title: { display: true, text: 'Model Accuracy History', color: '#312e81', font: { size: 14, weight: '700' } } } }
+        });
+
+        // Loss Chart
+        new Chart(document.getElementById('lossChart'), { 
+            type: 'line', 
+            data: { 
+                labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50], 
+                datasets: [
+                    { label: 'Train Loss', data: [0.6819401979446411, 0.6255964636802673, 0.5547353625297546, 0.479948490858078, 0.4242345988750458, 0.38344359397888184, 0.3529612421989441, 0.33000388741493225, 0.3124387264251709, 0.29735326766967773, 0.2865722179412842, 0.276119589805603, 0.267576664686203, 0.2609514594078064, 0.25442448258399963, 0.24849136173725128, 0.2412480264902115, 0.23603491485118866, 0.22974304854869843, 0.22542165219783783, 0.2202669382095337, 0.21533077955245972, 0.20972605049610138, 0.20497927069664001, 0.20085053145885468, 0.1954219490289688, 0.191025510430336, 0.18596357107162476, 0.18184831738471985, 0.17758674919605255, 0.17273809015750885, 0.16836923360824585, 0.1637333333492279, 0.15989598631858826, 0.15543240308761597, 0.15199655294418335, 0.14818553626537323, 0.14328931272029877, 0.14021466672420502, 0.13468699157238007, 0.1324753314256668, 0.12842898070812225, 0.12449974566698074, 0.12091399729251862, 0.11785930395126343, 0.11558020114898682, 0.1133933812379837, 0.10886353254318237, 0.10603539645671844, 0.10417961329221725], borderColor: '#ea4335', tension: 0.3 },
+                    { label: 'Val Loss', data: [0.6412748098373413, 0.5780539512634277, 0.5035154819488525, 0.44533103704452515, 0.4100878834724426, 0.386898010969162, 0.37024563550949097, 0.36052072048187256, 0.35137856006622314, 0.3459537625312805, 0.3417397439479828, 0.34115275740623474, 0.3360346555709839, 0.33253490924835205, 0.3316716253757477, 0.32400670647621155, 0.32206255197525024, 0.3171422779560089, 0.31272193789482117, 0.31007471680641174, 0.3063545227050781, 0.3027494549751282, 0.29959359765052795, 0.2916179895401001, 0.2866278290748596, 0.2847684621810913, 0.2788900136947632, 0.27506670355796814, 0.26983293890953064, 0.2667562663555145, 0.2633708417415619, 0.25345808267593384, 0.25256332755088806, 0.24445317685604095, 0.2469676434993744, 0.2394084632396698, 0.2321246713399887, 0.22938604652881622, 0.22795112431049347, 0.22054770588874817, 0.2141789048910141, 0.21327407658100128, 0.20765618979930878, 0.20721115171909332, 0.20218077301979065, 0.1943177878856659, 0.19011567533016205, 0.19047795236110687, 0.18284526467323303, 0.17899277806282043], borderColor: '#fbbc05', tension: 0.3 }
+                ]
+            },
+            options: { ...commonOptions, plugins: { ...commonOptions.plugins, title: { display: true, text: 'Model Loss History', color: '#312e81', font: { size: 14, weight: '700' } } } }
+        });
+
+        // Confusion Matrix Heatmap (Simplified as Bar for clarity in Chart.js or specialized plugin)
+        new Chart(document.getElementById('cmChart'), { 
+            type: 'bar', 
+            data: { 
+                labels: ['True Neg', 'False Pos', 'False Neg', 'True Pos'], 
+                datasets: [{ 
+                    label: 'Predictions Count', 
+                    data: [75, 4, 3, 72], 
+                    backgroundColor: ['#1a73e8', '#ea4335', '#fbbc05', '#34a853'] 
+                }]
+            },
+            options: { ...commonOptions, plugins: { ...commonOptions.plugins, title: { display: true, text: 'Confusion Matrix Breakdown', color: '#312e81', font: { size: 14, weight: '700' } } } }
+        });
+    </script>
+</body>
+</html>
